@@ -481,7 +481,7 @@ async function del(k){ delete MEM[k]; const db = await dbp; if(!db) return;
    STATO
    ========================================================= */
 /* TEMPORANEO: con true tutte le buste si aprono subito. Rimetti false prima di regalarlo. */
-const APRI_TUTTE = true;
+const APRI_TUTTE = false;
 let mode = "home";          // home | prep | gift | open
 let draft = null;           // regalo in preparazione
 let gift = null;            // regalo ricevuto
