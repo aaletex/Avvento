@@ -480,6 +480,8 @@ async function del(k){ delete MEM[k]; const db = await dbp; if(!db) return;
 /* =========================================================
    STATO
    ========================================================= */
+/* TEMPORANEO: con true tutte le buste si aprono subito. Rimetti false prima di regalarlo. */
+const APRI_TUTTE = true;
 let mode = "home";          // home | prep | gift | open
 let draft = null;           // regalo in preparazione
 let gift = null;            // regalo ricevuto
@@ -502,7 +504,7 @@ function realDay(G){
   if (y > G.year) return 99;
   return n.getDate();
 }
-const curDay = () => mode === "gift" ? realDay(gift) : pv;
+const curDay = () => APRI_TUTTE ? 99 : (mode === "gift" ? realDay(gift) : pv);
 const openedSet = () => mode === "gift" ? new Set(gift.opened || []) : prevOpened;
 
 /* ---------- decorazioni ---------- */
@@ -602,10 +604,13 @@ function renderCal(){
   const isOpen = d => d < today || (d === today && op.has(d));
   $("couple").textContent = `${G.to} & ${G.from}${G.km ? ` · ${G.km} km` : ""}`;
   $("callede").textContent = `${cap1(NUM[n]||String(n))} ${n===1?"busta":"buste"}, una al giorno. Ognuna si apre dalla mattina del suo giorno.`;
-  $("sim").hidden = mode !== "prep";
+  $("sim").hidden = mode !== "prep" || APRI_TUTTE;
   $("dv").textContent = today < G.first ? "–" : today;
   $("tico").innerHTML = sym(Math.max(today, 0), 32);
-  if (today < G.first){
+  if (APRI_TUTTE){
+    $("t1").textContent = "Modalità prova";
+    $("t2").textContent = "Tutte le buste sono aperte";
+  } else if (today < G.first){
     $("t1").textContent = mode === "prep" ? "Anteprima · prima del via" : "Ancora un po' di pazienza";
     $("t2").textContent = `La prima busta si apre il ${G.first} dicembre`;
   } else if (today > G.last){
@@ -616,7 +621,7 @@ function renderCal(){
     const c = content(today);
     $("t2").textContent = isOpen(today) ? (c ? c.title : "Busta di oggi") : `Una sorpresa da ${G.from} ti aspetta`;
   }
-  $("t3").textContent = today < G.last ? (today < G.first - 1 ? "" : "Prossima busta domani mattina") : (today === G.last ? "È l'ultima busta" : "");
+  $("t3").textContent = APRI_TUTTE ? "Ricordati di toglierla prima di regalarlo" : today < G.last ? (today < G.first - 1 ? "" : "Prossima busta domani mattina") : (today === G.last ? "È l'ultima busta" : "");
   const g = $("grid"); g.innerHTML = "";
   for (let d = G.first; d <= G.last; d++){
     const c = content(d), el = document.createElement("button");
